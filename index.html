@@ -66,6 +66,9 @@
       border-color: #d6336c;
       color: #fff;
     }
+    .custom-time-box {
+      margin-top: 8px;
+    }
     input, textarea {
       width: 100%;
       padding: 12px 14px;
@@ -74,6 +77,9 @@
       font-size: 14px;
       margin-bottom: 10px;
       outline: none;
+    }
+    .custom-time-box input {
+      margin-bottom: 0;
     }
     input:focus, textarea:focus {
       border-color: #d6336c;
@@ -101,6 +107,7 @@
       padding: 10px 12px;
       border-radius: 12px;
       display: none;
+      word-break: break-word;
     }
     .status.ok { display: block; background: #eafaf1; color: #1b6b3a; }
     .status.err { display: block; background: #fdecec; color: #9b1c1c; }
@@ -133,6 +140,9 @@
       <button type="button" class="btn-option" data-val="13:00">13:00</button>
       <button type="button" class="btn-option" data-val="16:00">16:00</button>
     </div>
+    <div class="custom-time-box">
+      <input type="text" id="customTime" placeholder="Или напишите своё время (например, 11:30 или после 17:00)" />
+    </div>
 
     <span class="label">4. Ваши контакты</span>
     <input type="text" id="clientName" placeholder="Ваше имя" />
@@ -156,6 +166,9 @@
     let selectedDay = "Ближайший свободный день";
     let selectedTime = "10:00";
 
+    const customTimeInput = document.getElementById("customTime");
+    const timeButtons = document.querySelectorAll("#times .btn-option");
+
     function setupGroup(containerId, setter) {
       const box = document.getElementById(containerId);
       box.querySelectorAll(".btn-option").forEach((btn) => {
@@ -169,7 +182,27 @@
 
     setupGroup("services", (v) => (selectedService = v));
     setupGroup("days", (v) => (selectedDay = v));
-    setupGroup("times", (v) => (selectedTime = v));
+
+    timeButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        customTimeInput.value = "";
+        timeButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedTime = btn.dataset.val;
+      });
+    });
+
+    customTimeInput.addEventListener("input", () => {
+      const val = customTimeInput.value.trim();
+      if (val) {
+        timeButtons.forEach((b) => b.classList.remove("active"));
+        selectedTime = val;
+      } else {
+        const activeBtn = document.querySelector("#times .btn-option.active") || timeButtons[0];
+        activeBtn.classList.add("active");
+        selectedTime = activeBtn.dataset.val;
+      }
+    });
 
     const sendBtn = document.getElementById("sendBtn");
     const statusBox = document.getElementById("statusBox");
@@ -183,6 +216,8 @@
       const name = document.getElementById("clientName").value.trim();
       const phone = document.getElementById("clientPhone").value.trim();
       const note = document.getElementById("clientNote").value.trim();
+      const typedTime = customTimeInput.value.trim();
+      const finalTime = typedTime || selectedTime;
 
       if (!name || !phone) {
         showStatus("Пожалуйста, укажите имя и телефон или @username.", false);
@@ -201,7 +236,7 @@
         "📌 *Статус:* Ожидает ответа мастера",
         "✨ *Услуга:* " + selectedService,
         "📅 *День:* " + selectedDay,
-        "🕒 *Время:* " + selectedTime,
+        "🕒 *Время:* " + finalTime,
         "👤 *Имя:* " + name,
         "📞 *Контакт:* " + phone,
         tgUser ? "💬 *Telegram:* @" + (tgUser.username || "без username") + " (ID: `" + tgUser.id + "`)" : "",
@@ -226,8 +261,12 @@
           document.getElementById("clientName").value = "";
           document.getElementById("clientPhone").value = "";
           document.getElementById("clientNote").value = "";
+          customTimeInput.value = "";
+          timeButtons.forEach((b, idx) => b.classList.toggle("active", idx === 0));
+          selectedTime = timeButtons[0].dataset.val;
         } else {
-          showStatus("Не удалось отправить заявку. Проверьте, что мастер нажал /start в боте.", false);
+          const errText = data.description ? " (" + data.description + ")" : "";
+          showStatus("Не удалось отправить заявку" + errText + ". Проверьте, что мастер нажал /start в боте @nails_odessa_zapis_bot.", false);
         }
       } catch (e) {
         showStatus("Ошибка сети при отправке заявки.", false);
