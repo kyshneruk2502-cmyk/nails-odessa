@@ -65,6 +65,52 @@
       background: #d6336c;
       border-color: #d6336c;
       color: #fff;
+      box-shadow: 0 4px 12px rgba(214, 51, 108, 0.22);
+    }
+    .weekdays-panel {
+      display: none;
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 14px;
+      background: #fff4f8;
+      border: 1px dashed #e6b8ca;
+    }
+    .weekdays-panel.open {
+      display: block;
+      animation: fadeSlide 0.18s ease;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .weekdays-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #7c4d61;
+      margin-bottom: 8px;
+    }
+    .weekdays-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+    .day-chip {
+      border: 1.5px solid #e6c5d2;
+      background: #ffffff;
+      color: #34242c;
+      border-radius: 10px;
+      padding: 9px 2px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.14s ease;
+      text-align: center;
+    }
+    .day-chip.active {
+      background: #d6336c;
+      border-color: #d6336c;
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(214, 51, 108, 0.24);
     }
     .custom-time-box {
       margin-top: 8px;
@@ -77,6 +123,7 @@
       font-size: 14px;
       margin-bottom: 10px;
       outline: none;
+      background: #fff;
     }
     .custom-time-box input {
       margin-bottom: 0;
@@ -95,6 +142,7 @@
       font-size: 15px;
       font-weight: 600;
       cursor: pointer;
+      box-shadow: 0 6px 18px rgba(214, 51, 108, 0.25);
     }
     .submit-btn:disabled {
       opacity: 0.6;
@@ -131,7 +179,20 @@
       <button type="button" class="btn-option active" data-val="Найближчий вільний день">Найближчий день</button>
       <button type="button" class="btn-option" data-val="Завтра">Завтра</button>
       <button type="button" class="btn-option" data-val="У вихідний">У вихідний</button>
-      <button type="button" class="btn-option" data-val="Вкажу в коментарі">Інший день</button>
+      <button type="button" class="btn-option" data-val="Інший день" id="otherDayBtn">Інший день</button>
+    </div>
+
+    <div class="weekdays-panel" id="weekdaysPanel">
+      <div class="weekdays-title">Оберіть день тижня (можна один або кілька):</div>
+      <div class="weekdays-grid" id="weekdaysGrid">
+        <button type="button" class="day-chip" data-val="Пн">Пн</button>
+        <button type="button" class="day-chip" data-val="Вт">Вт</button>
+        <button type="button" class="day-chip" data-val="Ср">Ср</button>
+        <button type="button" class="day-chip" data-val="Чт">Чт</button>
+        <button type="button" class="day-chip" data-val="Пт">Пт</button>
+        <button type="button" class="day-chip" data-val="Сб">Сб</button>
+        <button type="button" class="day-chip" data-val="Нд">Нд</button>
+      </div>
     </div>
 
     <span class="label">3. Зручний час</span>
@@ -164,24 +225,48 @@
 
     let selectedService = "Манікюр + покриття";
     let selectedDay = "Найближчий вільний день";
+    let isOtherDay = false;
+    let selectedWeekdays = [];
     let selectedTime = "10:00";
 
+    const weekdaysPanel = document.getElementById("weekdaysPanel");
+    const weekdayChips = document.querySelectorAll("#weekdaysGrid .day-chip");
     const customTimeInput = document.getElementById("customTime");
     const timeButtons = document.querySelectorAll("#times .btn-option");
 
-    function setupGroup(containerId, setter) {
+    function setupSingleSelect(containerId, onSelect) {
       const box = document.getElementById(containerId);
       box.querySelectorAll(".btn-option").forEach((btn) => {
         btn.addEventListener("click", () => {
           box.querySelectorAll(".btn-option").forEach((b) => b.classList.remove("active"));
           btn.classList.add("active");
-          setter(btn.dataset.val);
+          onSelect(btn.dataset.val, btn);
         });
       });
     }
 
-    setupGroup("services", (v) => (selectedService = v));
-    setupGroup("days", (v) => (selectedDay = v));
+    setupSingleSelect("services", (val) => {
+      selectedService = val;
+    });
+
+    setupSingleSelect("days", (val, btn) => {
+      if (btn.id === "otherDayBtn") {
+        isOtherDay = true;
+        weekdaysPanel.classList.add("open");
+      } else {
+        isOtherDay = false;
+        selectedDay = val;
+        weekdaysPanel.classList.remove("open");
+      }
+    });
+
+    weekdayChips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        chip.classList.toggle("active");
+        selectedWeekdays = Array.from(document.querySelectorAll("#weekdaysGrid .day-chip.active"))
+          .map((el) => el.dataset.val);
+      });
+    });
 
     timeButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -224,6 +309,10 @@
         return;
       }
 
+      const finalDay = isOtherDay
+        ? (selectedWeekdays.length ? selectedWeekdays.join(", ") : "Інший день (не вказано)")
+        : selectedDay;
+
       sendBtn.disabled = true;
       showStatus("Надсилаємо заявку майстру...", true);
 
@@ -235,7 +324,7 @@
         "💅 *Нова заявка на запис (Одеса)*",
         "📌 *Статус:* Очікує відповіді майстра",
         "✨ *Послуга:* " + selectedService,
-        "📅 *День:* " + selectedDay,
+        "📅 *День:* " + finalDay,
         "🕒 *Час:* " + finalTime,
         "👤 *Ім'я:* " + name,
         "📞 *Контакт:* " + phone,
@@ -262,6 +351,12 @@
           document.getElementById("clientPhone").value = "";
           document.getElementById("clientNote").value = "";
           customTimeInput.value = "";
+          weekdayChips.forEach((c) => c.classList.remove("active"));
+          selectedWeekdays = [];
+          weekdaysPanel.classList.remove("open");
+          isOtherDay = false;
+          document.querySelectorAll("#days .btn-option").forEach((b, idx) => b.classList.toggle("active", idx === 0));
+          selectedDay = document.querySelector("#days .btn-option").dataset.val;
           timeButtons.forEach((b, idx) => b.classList.toggle("active", idx === 0));
           selectedTime = timeButtons[0].dataset.val;
         } else {
