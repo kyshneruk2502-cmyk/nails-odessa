@@ -9,7 +9,7 @@
     :root {
       --bg-top: #f2fbf9;
       --bg-bottom: #e5f5f1;
-      --surface: rgba(255, 255, 255, 0.88);
+      --surface: rgba(255, 255, 255, 0.9);
       --surface-solid: #ffffff;
       --surface-soft: #eef9f6;
       --ink: #122120;
@@ -337,7 +337,6 @@
   <script>
     const BOT_TOKEN = "9276421372:AAGm7lq9cXKHTPl9_id3-mwByVqDTnYCkzg";
     const MASTER_CHAT_ID = "895712004";
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw1-4KOa4PPo8ZcaMHUZy0uoYg9Cr4oaNWhfkKdsRv44YDBnOR8MLPScsN4jQnqUM9ZbQ/exec";
     const STORAGE_KEY = "nails_odessa_bookings_v1";
     const MAX_BOOKINGS_PER_DAY = 4;
 
@@ -550,7 +549,7 @@
         note ? "Примітка: " + note : ""
       ].filter(Boolean).join("\n");
 
-      const replyMarkup = {
+      const reply_markup = {
         inline_keyboard: [
           [
             { text: "✅ Прийняти", callback_data: "accept" },
@@ -563,26 +562,19 @@
       };
 
       try {
-        let sentOk = false;
-        if (APPS_SCRIPT_URL.startsWith("https://script.google.com/")) {
-          await fetch(APPS_SCRIPT_URL, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ action: "send_booking", text, reply_markup: replyMarkup })
-          });
-          sentOk = true;
-        } else {
-          const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ chat_id: MASTER_CHAT_ID, text, reply_markup })
-          });
-          const data = await res.json();
-          sentOk = Boolean(data.ok);
-        }
+        const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chat_id: MASTER_CHAT_ID,
+            text,
+            reply_markup
+          })
+        });
 
-        if (sentOk) {
+        const data = await res.json();
+
+        if (res.ok && data.ok) {
           if (parsedStart !== null) {
             dayBookings.push({ startMin: parsedStart, durationMin: selectedMinutes, service: selectedService });
             bookings[bucketKey] = dayBookings;
@@ -596,7 +588,8 @@
           customTimeInput.value = "";
           renderSlots();
         } else {
-          showStatus("Не вдалося надіслати заявку. Перевірте налаштування бота та скрипта.", false);
+          const errText = data && data.description ? data.description : "Не вдалося надіслати заявку.";
+          showStatus("Помилка Telegram: " + errText, false);
         }
       } catch {
         showStatus("Помилка мережі під час надсилання.", false);
