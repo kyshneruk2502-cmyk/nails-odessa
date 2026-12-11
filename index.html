@@ -2,300 +2,496 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Запис на манікюр і педикюр — Одеса</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Запис до майстра — Одеса</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    :root {
+      --bg-top: #fdf8fa;
+      --bg-bottom: #f5eef2;
+      --surface: rgba(255, 255, 255, 0.86);
+      --surface-solid: #ffffff;
+      --surface-soft: #faf5f8;
+      --ink: #161518;
+      --ink-muted: #6e6973;
+      --accent: #c93b6b;
+      --accent-soft: rgba(201, 59, 107, 0.11);
+      --border: rgba(22, 21, 24, 0.08);
+      --border-strong: rgba(201, 59, 107, 0.45);
+      --shadow-card: 0 20px 50px rgba(24, 16, 22, 0.07), 0 2px 10px rgba(24, 16, 22, 0.03);
+      --shadow-pill: 0 6px 18px rgba(201, 59, 107, 0.22);
+      --ok-bg: #eef9f2;
+      --ok-ink: #19683b;
+      --err-bg: #fdf0f2;
+      --err-ink: #9e1f34;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    }
+
     body {
       margin: 0;
-      padding: 16px;
-      background: #fff7fa;
-      color: #221b20;
+      min-height: 100vh;
+      padding: 20px 14px 36px;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(235, 178, 198, 0.28), transparent 45%),
+        radial-gradient(circle at 90% 18%, rgba(220, 200, 238, 0.24), transparent 42%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
     }
+
+    .shell { max-width: 450px; margin: 0 auto; }
+
     .card {
-      max-width: 460px;
-      margin: 0 auto;
-      background: #ffffff;
-      border-radius: 20px;
-      padding: 20px;
-      box-shadow: 0 10px 30px rgba(214, 51, 108, 0.08);
-      border: 1px solid #f7dce6;
+      background: var(--surface);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border-radius: 28px;
+      padding: 24px 20px 22px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: var(--shadow-card);
     }
-    h1 {
-      margin: 0 0 6px;
-      font-size: 21px;
-      color: #1f171c;
-    }
-    .subtitle {
-      margin: 0 0 18px;
-      font-size: 13px;
-      color: #6e5c66;
-    }
-    .label {
-      display: block;
-      font-size: 13px;
+
+    .hero { text-align: center; margin-bottom: 20px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11px;
       font-weight: 600;
-      margin: 14px 0 8px;
-      color: #3a2c34;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      margin-bottom: 10px;
     }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
+
+    h1 {
+      margin: 0;
+      font-size: 25px;
+      line-height: 1.18;
+      font-weight: 700;
+      letter-spacing: -0.025em;
     }
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+
+    .subtitle { margin: 6px 0 0; font-size: 13.5px; color: var(--ink-muted); }
+
+    .section { margin-top: 18px; }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
     }
-    .btn-option {
-      border: 1.5px solid #ead2dc;
-      background: #fff;
-      color: #2c2027;
-      border-radius: 12px;
-      padding: 10px 8px;
-      font-size: 13px;
-      font-weight: 500;
+
+    .label { font-size: 13px; font-weight: 600; color: var(--ink); letter-spacing: -0.01em; }
+
+    .meta-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: rgba(22, 21, 24, 0.045);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+
+    .tile {
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--ink);
+      border-radius: 16px;
+      padding: 12px 8px;
       cursor: pointer;
-      transition: 0.15s ease;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
       text-align: center;
     }
-    .btn-option.active {
-      background: #d6336c;
-      border-color: #d6336c;
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(214, 51, 108, 0.22);
+
+    .tile:active { transform: scale(0.97); }
+    .tile-title { display: block; font-size: 13.5px; font-weight: 600; letter-spacing: -0.01em; }
+    .tile-sub { display: block; margin-top: 3px; font-size: 11px; color: var(--ink-muted); }
+
+    .tile.active {
+      background: linear-gradient(145deg, #d84375 0%, #b82d5d 100%);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: var(--shadow-pill);
     }
-    .weekdays-panel {
+
+    .tile.active .tile-sub { color: rgba(255, 255, 255, 0.85); }
+
+    .weekdays-drawer {
       display: none;
       margin-top: 10px;
       padding: 12px;
-      border-radius: 14px;
-      background: #fff4f8;
-      border: 1px dashed #e6b8ca;
+      border-radius: 18px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
     }
-    .weekdays-panel.open {
-      display: block;
-      animation: fadeSlide 0.18s ease;
-    }
-    @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(-4px); }
+
+    .weekdays-drawer.open { display: block; animation: smoothIn 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    @keyframes smoothIn {
+      from { opacity: 0; transform: translateY(-6px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .weekdays-title {
-      font-size: 12px;
-      font-weight: 600;
-      color: #7c4d61;
-      margin-bottom: 8px;
-    }
-    .weekdays-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 5px;
-    }
-    .day-chip {
-      border: 1.5px solid #e6c5d2;
-      background: #ffffff;
-      color: #34242c;
-      border-radius: 10px;
+
+    .weekdays-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+
+    .day-pill {
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--ink);
+      border-radius: 12px;
       padding: 9px 2px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      transition: 0.14s ease;
-      text-align: center;
+      transition: all 0.16s ease;
     }
-    .day-chip.active {
-      background: #d6336c;
-      border-color: #d6336c;
-      color: #ffffff;
-      box-shadow: 0 3px 10px rgba(214, 51, 108, 0.24);
-    }
-    .custom-time-box {
-      margin-top: 8px;
-    }
-    input, textarea {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1.5px solid #ead2dc;
-      font-size: 14px;
-      margin-bottom: 10px;
-      outline: none;
-      background: #fff;
-    }
-    .custom-time-box input {
-      margin-bottom: 0;
-    }
-    input:focus, textarea:focus {
-      border-color: #d6336c;
-    }
-    .submit-btn {
-      width: 100%;
-      margin-top: 8px;
-      padding: 14px;
-      border: none;
-      border-radius: 14px;
-      background: #d6336c;
+
+    .day-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
       color: #fff;
-      font-size: 15px;
+      box-shadow: 0 4px 12px rgba(201, 59, 107, 0.24);
+    }
+
+    .slots-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+
+    .slot-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--ink);
+      border-radius: 13px;
+      padding: 10px 4px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      box-shadow: 0 6px 18px rgba(214, 51, 108, 0.25);
+      transition: all 0.16s ease;
     }
-    .submit-btn:disabled {
-      opacity: 0.6;
+
+    .slot-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(201, 59, 107, 0.22);
+    }
+
+    .slot-btn:disabled {
+      opacity: 0.32;
+      text-decoration: line-through;
       cursor: not-allowed;
+      background: rgba(22, 21, 24, 0.03);
+      box-shadow: none;
     }
+
+    .field {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 15px;
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--ink);
+      font-size: 14px;
+      margin-bottom: 9px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .field:last-of-type { margin-bottom: 0; }
+    .field:focus { border-color: var(--border-strong); box-shadow: 0 0 0 4px rgba(201, 59, 107, 0.09); }
+    .custom-time-wrap { margin-top: 8px; }
+
+    .submit-btn {
+      width: 100%;
+      margin-top: 18px;
+      padding: 15px 18px;
+      border: none;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #d84375 0%, #b42858 100%);
+      color: #ffffff;
+      font-size: 15.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(201, 59, 107, 0.28);
+      transition: transform 0.16s ease, opacity 0.2s ease;
+    }
+
+    .submit-btn:active { transform: scale(0.985); }
+    .submit-btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+
     .status {
       margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 15px;
       font-size: 13px;
       line-height: 1.45;
-      padding: 10px 12px;
-      border-radius: 12px;
       display: none;
       word-break: break-word;
     }
-    .status.ok { display: block; background: #eafaf1; color: #1b6b3a; }
-    .status.err { display: block; background: #fdecec; color: #9b1c1c; }
+
+    .status.ok { display: block; background: var(--ok-bg); color: var(--ok-ink); }
+    .status.err { display: block; background: var(--err-bg); color: var(--err-ink); }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>💅 Манікюр і педикюр</h1>
-    <p class="subtitle">Одеса • Онлайн-запис до майстра</p>
-
-    <span class="label">1. Оберіть послугу</span>
-    <div class="grid" id="services">
-      <button type="button" class="btn-option active" data-val="Манікюр + покриття">Манікюр + покриття</button>
-      <button type="button" class="btn-option" data-val="Педикюр + покриття">Педикюр + покриття</button>
-      <button type="button" class="btn-option" data-val="Зняття + манікюр">Зняття + манікюр</button>
-      <button type="button" class="btn-option" data-val="Комплекс (руки + ноги)">Комплекс (руки + ноги)</button>
-    </div>
-
-    <span class="label">2. Оберіть день</span>
-    <div class="grid" id="days">
-      <button type="button" class="btn-option active" data-val="Найближчий вільний день">Найближчий день</button>
-      <button type="button" class="btn-option" data-val="Завтра">Завтра</button>
-      <button type="button" class="btn-option" data-val="У вихідний">У вихідний</button>
-      <button type="button" class="btn-option" data-val="Інший день" id="otherDayBtn">Інший день</button>
-    </div>
-
-    <div class="weekdays-panel" id="weekdaysPanel">
-      <div class="weekdays-title">Оберіть день тижня (можна один або кілька):</div>
-      <div class="weekdays-grid" id="weekdaysGrid">
-        <button type="button" class="day-chip" data-val="Пн">Пн</button>
-        <button type="button" class="day-chip" data-val="Вт">Вт</button>
-        <button type="button" class="day-chip" data-val="Ср">Ср</button>
-        <button type="button" class="day-chip" data-val="Чт">Чт</button>
-        <button type="button" class="day-chip" data-val="Пт">Пт</button>
-        <button type="button" class="day-chip" data-val="Сб">Сб</button>
-        <button type="button" class="day-chip" data-val="Нд">Нд</button>
+  <div class="shell">
+    <div class="card">
+      <div class="hero">
+        <div class="badge">Одеса • Приватний кабінет</div>
+        <h1>Манікюр і педикюр</h1>
+        <p class="subtitle">Онлайн-запис до майстра</p>
       </div>
-    </div>
 
-    <span class="label">3. Зручний час</span>
-    <div class="grid-3" id="times">
-      <button type="button" class="btn-option active" data-val="10:00">10:00</button>
-      <button type="button" class="btn-option" data-val="13:00">13:00</button>
-      <button type="button" class="btn-option" data-val="16:00">16:00</button>
-    </div>
-    <div class="custom-time-box">
-      <input type="text" id="customTime" placeholder="Введіть свій час" />
-    </div>
+      <div class="section">
+        <div class="section-head">
+          <span class="label">1. Послуга</span>
+          <span class="meta-pill" id="durationHint">Тривалість: 3 год</span>
+        </div>
+        <div class="grid-3" id="services">
+          <button type="button" class="tile active" data-val="Манікюр" data-minutes="180">
+            <span class="tile-title">Манікюр</span>
+            <span class="tile-sub">3 год</span>
+          </button>
+          <button type="button" class="tile" data-val="Педикюр" data-minutes="180">
+            <span class="tile-title">Педикюр</span>
+            <span class="tile-sub">3 год</span>
+          </button>
+          <button type="button" class="tile" data-val="Комплекс" data-minutes="300">
+            <span class="tile-title">Комплекс</span>
+            <span class="tile-sub">Манікюр + педикюр</span>
+          </button>
+        </div>
+      </div>
 
-    <span class="label">4. Ваші контакти</span>
-    <input type="text" id="clientName" placeholder="Ваше ім'я" />
-    <input type="tel" id="clientPhone" placeholder="Телефон або @username у Telegram" />
-    <textarea id="clientNote" rows="2" placeholder="Побажання щодо дати, часу або дизайну (необов'язково)"></textarea>
+      <div class="section">
+        <div class="section-head">
+          <span class="label">2. День</span>
+          <span class="meta-pill" id="dayCapacityPill">0 / 4 записів</span>
+        </div>
+        <div class="grid-2" id="days">
+          <button type="button" class="tile active" data-val="Найближчий день" data-key="nearest">
+            <span class="tile-title">Найближчий день</span>
+          </button>
+          <button type="button" class="tile" data-val="Завтра" data-key="tomorrow">
+            <span class="tile-title">Завтра</span>
+          </button>
+          <button type="button" class="tile" data-val="У вихідний" data-key="weekend">
+            <span class="tile-title">У вихідний</span>
+          </button>
+          <button type="button" class="tile" data-val="Інший день" data-key="other" id="otherDayBtn">
+            <span class="tile-title">Інший день</span>
+          </button>
+        </div>
 
-    <button type="button" class="submit-btn" id="sendBtn">Надіслати заявку майстру</button>
-    <div id="statusBox" class="status"></div>
+        <div class="weekdays-drawer" id="weekdaysDrawer">
+          <div class="weekdays-grid" id="weekdaysGrid">
+            <button type="button" class="day-pill" data-val="Пн">Пн</button>
+            <button type="button" class="day-pill" data-val="Вт">Вт</button>
+            <button type="button" class="day-pill" data-val="Ср">Ср</button>
+            <button type="button" class="day-pill" data-val="Чт">Чт</button>
+            <button type="button" class="day-pill" data-val="Пт">Пт</button>
+            <button type="button" class="day-pill" data-val="Сб">Сб</button>
+            <button type="button" class="day-pill" data-val="Нд">Нд</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <span class="label">3. Час</span>
+          <span class="meta-pill" id="slotRulePill">Інтервал: 3 год</span>
+        </div>
+        <div class="slots-grid" id="slotsGrid"></div>
+        <div class="custom-time-wrap">
+          <input type="text" class="field" id="customTime" placeholder="Введіть свій час" />
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <span class="label">4. Контакти</span>
+        </div>
+        <input type="text" class="field" id="clientName" placeholder="Ваше ім'я" />
+        <input type="tel" class="field" id="clientPhone" placeholder="Телефон або @username у Telegram" />
+        <textarea class="field" id="clientNote" rows="2" placeholder="Побажання щодо дизайну або примітки (необов'язково)"></textarea>
+      </div>
+
+      <button type="button" class="submit-btn" id="sendBtn">Надіслати заявку</button>
+      <div id="statusBox" class="status"></div>
+    </div>
   </div>
 
   <script>
     const BOT_TOKEN = "9276421372:AAGm7lq9cXKHTPl9_id3-mwByVqDTnYCkzg";
     const MASTER_CHAT_ID = "895712004";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw1-4KOa4PPo8ZcaMHUZy0uoYg9Cr4oaNWhfkKdsRv44YDBnOR8MLPScsN4jQnqUM9ZbQ/exec";
+    const STORAGE_KEY = "nails_odessa_bookings_v1";
+    const MAX_BOOKINGS_PER_DAY = 4;
+
+    const TIME_SLOTS = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00"];
 
     if (window.Telegram && window.Telegram.WebApp) {
       window.Telegram.WebApp.ready();
       window.Telegram.WebApp.expand();
     }
 
-    let selectedService = "Манікюр + покриття";
-    let selectedDay = "Найближчий вільний день";
-    let isOtherDay = false;
+    let selectedService = "Манікюр";
+    let selectedMinutes = 180;
+    let selectedDayKey = "nearest";
+    let selectedDayLabel = "Найближчий день";
     let selectedWeekdays = [];
     let selectedTime = "10:00";
 
-    const weekdaysPanel = document.getElementById("weekdaysPanel");
-    const weekdayChips = document.querySelectorAll("#weekdaysGrid .day-chip");
+    const durationHint = document.getElementById("durationHint");
+    const dayCapacityPill = document.getElementById("dayCapacityPill");
+    const slotRulePill = document.getElementById("slotRulePill");
+    const weekdaysDrawer = document.getElementById("weekdaysDrawer");
+    const weekdayPills = document.querySelectorAll("#weekdaysGrid .day-pill");
+    const slotsGrid = document.getElementById("slotsGrid");
     const customTimeInput = document.getElementById("customTime");
-    const timeButtons = document.querySelectorAll("#times .btn-option");
+    const sendBtn = document.getElementById("sendBtn");
+    const statusBox = document.getElementById("statusBox");
 
-    function setupSingleSelect(containerId, onSelect) {
-      const box = document.getElementById(containerId);
-      box.querySelectorAll(".btn-option").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          box.querySelectorAll(".btn-option").forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
-          onSelect(btn.dataset.val, btn);
-        });
-      });
+    function loadBookings() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
+      catch { return {}; }
     }
 
-    setupSingleSelect("services", (val) => {
-      selectedService = val;
-    });
+    function saveBookings(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
 
-    setupSingleSelect("days", (val, btn) => {
-      if (btn.id === "otherDayBtn") {
-        isOtherDay = true;
-        weekdaysPanel.classList.add("open");
-      } else {
-        isOtherDay = false;
-        selectedDay = val;
-        weekdaysPanel.classList.remove("open");
+    function getActiveDayBucketKey() {
+      if (selectedDayKey === "other") {
+        return selectedWeekdays.length ? "other:" + selectedWeekdays.join(",") : "other:none";
       }
-    });
+      return selectedDayKey;
+    }
 
-    weekdayChips.forEach((chip) => {
-      chip.addEventListener("click", () => {
-        chip.classList.toggle("active");
-        selectedWeekdays = Array.from(document.querySelectorAll("#weekdaysGrid .day-chip.active"))
-          .map((el) => el.dataset.val);
+    function toMinutes(hhmm) {
+      const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm.trim());
+      if (!m) return null;
+      const h = Number(m[1]);
+      const min = Number(m[2]);
+      if (h < 0 || h > 23 || min < 0 || min > 59) return null;
+      return h * 60 + min;
+    }
+
+    function isSlotBlocked(startMin, durationMin, dayBookings) {
+      if (dayBookings.length >= MAX_BOOKINGS_PER_DAY) return true;
+      const endMin = startMin + durationMin;
+      return dayBookings.some((b) => startMin < b.startMin + b.durationMin && endMin > b.startMin);
+    }
+
+    function renderSlots() {
+      const bookings = loadBookings();
+      const bucketKey = getActiveDayBucketKey();
+      const dayBookings = bookings[bucketKey] || [];
+      const dayFull = dayBookings.length >= MAX_BOOKINGS_PER_DAY;
+
+      dayCapacityPill.textContent = `${dayBookings.length} / ${MAX_BOOKINGS_PER_DAY} записів`;
+      durationHint.textContent = selectedMinutes === 300 ? "Тривалість: 5 год" : "Тривалість: 3 год";
+      slotRulePill.textContent = selectedMinutes === 300 ? "Інтервал: 5 год" : "Інтервал: 3 год";
+
+      slotsGrid.innerHTML = "";
+      let firstAvailable = null;
+
+      TIME_SLOTS.forEach((slot) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "slot-btn";
+        btn.textContent = slot;
+
+        const slotMin = toMinutes(slot);
+        const blocked = isSlotBlocked(slotMin, selectedMinutes, dayBookings);
+        btn.disabled = blocked;
+
+        if (!blocked && !firstAvailable) firstAvailable = slot;
+        if (!blocked && !customTimeInput.value.trim() && selectedTime === slot) btn.classList.add("active");
+
+        btn.addEventListener("click", () => {
+          if (blocked) return;
+          customTimeInput.value = "";
+          selectedTime = slot;
+          renderSlots();
+        });
+
+        slotsGrid.appendChild(btn);
+      });
+
+      if (!customTimeInput.value.trim()) {
+        const curMin = toMinutes(selectedTime);
+        if (curMin === null || isSlotBlocked(curMin, selectedMinutes, dayBookings)) {
+          selectedTime = firstAvailable || "";
+          slotsGrid.querySelectorAll(".slot-btn").forEach((b) => {
+            b.classList.toggle("active", b.textContent === selectedTime);
+          });
+        }
+      }
+
+      sendBtn.disabled = dayFull;
+      if (dayFull) {
+        showStatus(`На обраний день уже є ${MAX_BOOKINGS_PER_DAY} записи — ліміт вичерпано.`, false);
+      } else if (statusBox.classList.contains("err") && statusBox.textContent.includes("ліміт вичерпано")) {
+        statusBox.style.display = "none";
+      }
+    }
+
+    function showStatus(text, ok) {
+      statusBox.textContent = text;
+      statusBox.className = "status " + (ok ? "ok" : "err");
+    }
+
+    document.querySelectorAll("#services .tile").forEach((tile) => {
+      tile.addEventListener("click", () => {
+        document.querySelectorAll("#services .tile").forEach((t) => t.classList.remove("active"));
+        tile.classList.add("active");
+        selectedService = tile.dataset.val;
+        selectedMinutes = Number(tile.dataset.minutes);
+        renderSlots();
       });
     });
 
-    timeButtons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        customTimeInput.value = "";
-        timeButtons.forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        selectedTime = btn.dataset.val;
+    document.querySelectorAll("#days .tile").forEach((tile) => {
+      tile.addEventListener("click", () => {
+        document.querySelectorAll("#days .tile").forEach((t) => t.classList.remove("active"));
+        tile.classList.add("active");
+        selectedDayKey = tile.dataset.key;
+        selectedDayLabel = tile.dataset.val;
+        weekdaysDrawer.classList.toggle("open", selectedDayKey === "other");
+        renderSlots();
+      });
+    });
+
+    weekdayPills.forEach((pill) => {
+      pill.addEventListener("click", () => {
+        pill.classList.toggle("active");
+        selectedWeekdays = Array.from(document.querySelectorAll("#weekdaysGrid .day-pill.active")).map((el) => el.dataset.val);
+        renderSlots();
       });
     });
 
     customTimeInput.addEventListener("input", () => {
       const val = customTimeInput.value.trim();
       if (val) {
-        timeButtons.forEach((b) => b.classList.remove("active"));
+        slotsGrid.querySelectorAll(".slot-btn").forEach((b) => b.classList.remove("active"));
         selectedTime = val;
       } else {
-        const activeBtn = document.querySelector("#times .btn-option.active") || timeButtons[0];
-        activeBtn.classList.add("active");
-        selectedTime = activeBtn.dataset.val;
+        renderSlots();
       }
     });
-
-    const sendBtn = document.getElementById("sendBtn");
-    const statusBox = document.getElementById("statusBox");
-
-    function showStatus(text, ok) {
-      statusBox.textContent = text;
-      statusBox.className = "status " + (ok ? "ok" : "err");
-    }
 
     sendBtn.addEventListener("click", async () => {
       const name = document.getElementById("clientName").value.trim();
@@ -304,71 +500,110 @@
       const typedTime = customTimeInput.value.trim();
       const finalTime = typedTime || selectedTime;
 
-      if (!name || !phone) {
-        showStatus("Будь ласка, вкажіть ім'я та телефон або @username.", false);
+      const bookings = loadBookings();
+      const bucketKey = getActiveDayBucketKey();
+      const dayBookings = bookings[bucketKey] || [];
+
+      if (dayBookings.length >= MAX_BOOKINGS_PER_DAY) {
+        showStatus(`На цей день уже ${MAX_BOOKINGS_PER_DAY} записи — більше записатися не можна.`, false);
         return;
       }
 
-      const finalDay = isOtherDay
-        ? (selectedWeekdays.length ? selectedWeekdays.join(", ") : "Інший день (не вказано)")
-        : selectedDay;
+      if (!name || !phone) {
+        showStatus("Вкажіть ім'я та телефон або @username.", false);
+        return;
+      }
+
+      if (!finalTime) {
+        showStatus("Оберіть або введіть зручний час.", false);
+        return;
+      }
+
+      const parsedStart = toMinutes(finalTime);
+      if (parsedStart !== null && isSlotBlocked(parsedStart, selectedMinutes, dayBookings)) {
+        const hoursReq = selectedMinutes / 60;
+        showStatus(`Цей час недоступний: з урахуванням послуги (${hoursReq} год) він перетинається з іншим записом.`, false);
+        return;
+      }
+
+      const finalDay = selectedDayKey === "other"
+        ? (selectedWeekdays.length ? selectedWeekdays.join(", ") : "Інший день")
+        : selectedDayLabel;
 
       sendBtn.disabled = true;
-      showStatus("Надсилаємо заявку майстру...", true);
+      showStatus("Надсилаємо заявку...", true);
 
       const tgUser = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe
         ? window.Telegram.WebApp.initDataUnsafe.user
         : null;
 
       const text = [
-        "💅 *Нова заявка на запис (Одеса)*",
-        "📌 *Статус:* Очікує відповіді майстра",
-        "✨ *Послуга:* " + selectedService,
-        "📅 *День:* " + finalDay,
-        "🕒 *Час:* " + finalTime,
-        "👤 *Ім'я:* " + name,
-        "📞 *Контакт:* " + phone,
-        tgUser ? "💬 *Telegram:* @" + (tgUser.username || "без username") + " (ID: `" + tgUser.id + "`)" : "",
-        note ? "📝 *Коментар:* " + note : "",
-        "",
-        "_Щоб прийняти — напишіть клієнту. Якщо час не підходить — запропонуйте свій варіант у відповідь._"
+        "💅 Нова заявка (Одеса)",
+        "Статус: Очікує відповіді майстра",
+        "Послуга: " + selectedService + " (" + (selectedMinutes / 60) + " год)",
+        "День: " + finalDay,
+        "Час: " + finalTime,
+        "Ім'я: " + name,
+        "Контакт: " + phone,
+        tgUser ? "Telegram: @" + (tgUser.username || "без username") + " (" + tgUser.id + ")" : "",
+        note ? "Примітка: " + note : ""
       ].filter(Boolean).join("\n");
 
+      const replyMarkup = {
+        inline_keyboard: [
+          [
+            { text: "✅ Прийняти", callback_data: "accept" },
+            { text: "❌ Відхилити", callback_data: "reject" }
+          ],
+          [
+            { text: "🕒 Запропонувати час", callback_data: "propose_time" }
+          ]
+        ]
+      };
+
       try {
-        const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            chat_id: MASTER_CHAT_ID,
-            text,
-            parse_mode: "Markdown"
-          })
-        });
-        const data = await res.json();
-        if (data.ok) {
-          showStatus("Заявку надіслано! Майстер перегляне розклад і зв'яжеться з вами для підтвердження або перенесення часу.", true);
+        let sentOk = false;
+        if (APPS_SCRIPT_URL.startsWith("https://script.google.com/")) {
+          const r = await fetch(APPS_SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "send_booking", text, reply_markup: replyMarkup })
+          });
+          sentOk = r.ok;
+        } else {
+          const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ chat_id: MASTER_CHAT_ID, text, reply_markup })
+          });
+          const data = await res.json();
+          sentOk = Boolean(data.ok);
+        }
+
+        if (sentOk) {
+          if (parsedStart !== null) {
+            dayBookings.push({ startMin: parsedStart, durationMin: selectedMinutes, service: selectedService });
+            bookings[bucketKey] = dayBookings;
+            saveBookings(bookings);
+          }
+
+          showStatus("Заявку надіслано. Майстер зв'яжеться з вами для підтвердження.", true);
           document.getElementById("clientName").value = "";
           document.getElementById("clientPhone").value = "";
           document.getElementById("clientNote").value = "";
           customTimeInput.value = "";
-          weekdayChips.forEach((c) => c.classList.remove("active"));
-          selectedWeekdays = [];
-          weekdaysPanel.classList.remove("open");
-          isOtherDay = false;
-          document.querySelectorAll("#days .btn-option").forEach((b, idx) => b.classList.toggle("active", idx === 0));
-          selectedDay = document.querySelector("#days .btn-option").dataset.val;
-          timeButtons.forEach((b, idx) => b.classList.toggle("active", idx === 0));
-          selectedTime = timeButtons[0].dataset.val;
+          renderSlots();
         } else {
-          const errText = data.description ? " (" + data.description + ")" : "";
-          showStatus("Не вдалося надіслати заявку" + errText + ". Перевірте, що майстер натиснув /start у боті @nails_odessa_zapis_bot.", false);
+          showStatus("Не вдалося надіслати заявку. Перевірте налаштування бота та скрипта.", false);
         }
-      } catch (e) {
-        showStatus("Помилка мережі під час надсилання заявки.", false);
+      } catch {
+        showStatus("Помилка мережі під час надсилання.", false);
       } finally {
-        sendBtn.disabled = false;
+        renderSlots();
       }
     });
+
+    renderSlots();
   </script>
 </body>
 </html>
