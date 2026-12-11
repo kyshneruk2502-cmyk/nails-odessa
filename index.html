@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="uk">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Запись на маникюр и педикюр — Одесса</title>
+  <title>Запис на манікюр і педикюр — Одеса</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -115,46 +115,46 @@
 </head>
 <body>
   <div class="card">
-    <h1>💅 Маникюр и педикюр</h1>
-    <p class="subtitle">Одесса • Онлайн-запись к мастеру</p>
+    <h1>💅 Манікюр і педикюр</h1>
+    <p class="subtitle">Одеса • Онлайн-запис до майстра</p>
 
-    <span class="label">1. Выберите услугу</span>
+    <span class="label">1. Оберіть послугу</span>
     <div class="grid" id="services">
-      <button type="button" class="btn-option active" data-val="Маникюр + покрытие">Маникюр + покрытие</button>
-      <button type="button" class="btn-option" data-val="Педикюр + покрытие">Педикюр + покрытие</button>
-      <button type="button" class="btn-option" data-val="Снятие + маникюр">Снятие + маникюр</button>
+      <button type="button" class="btn-option active" data-val="Манікюр + покриття">Манікюр + покриття</button>
+      <button type="button" class="btn-option" data-val="Педикюр + покриття">Педикюр + покриття</button>
+      <button type="button" class="btn-option" data-val="Зняття + манікюр">Зняття + манікюр</button>
       <button type="button" class="btn-option" data-val="Комплекс (руки + ноги)">Комплекс (руки + ноги)</button>
     </div>
 
-    <span class="label">2. Выберите день</span>
+    <span class="label">2. Оберіть день</span>
     <div class="grid" id="days">
-      <button type="button" class="btn-option active" data-val="Ближайший свободный день">Ближайший день</button>
+      <button type="button" class="btn-option active" data-val="Найближчий вільний день">Найближчий день</button>
       <button type="button" class="btn-option" data-val="Завтра">Завтра</button>
-      <button type="button" class="btn-option" data-val="В выходной">В выходной</button>
-      <button type="button" class="btn-option" data-val="Укажу в комментарии">Другой день</button>
+      <button type="button" class="btn-option" data-val="У вихідний">У вихідний</button>
+      <button type="button" class="btn-option" data-val="Вкажу в коментарі">Інший день</button>
     </div>
 
-    <span class="label">3. Удобное время</span>
+    <span class="label">3. Зручний час</span>
     <div class="grid-3" id="times">
       <button type="button" class="btn-option active" data-val="10:00">10:00</button>
       <button type="button" class="btn-option" data-val="13:00">13:00</button>
       <button type="button" class="btn-option" data-val="16:00">16:00</button>
     </div>
     <div class="custom-time-box">
-      <input type="text" id="customTime" placeholder="Или напишите своё время (например, 11:30 или после 17:00)" />
+      <input type="text" id="customTime" placeholder="Введіть свій час" />
     </div>
 
-    <span class="label">4. Ваши контакты</span>
-    <input type="text" id="clientName" placeholder="Ваше имя" />
-    <input type="tel" id="clientPhone" placeholder="Телефон или @username в Telegram" />
-    <textarea id="clientNote" rows="2" placeholder="Пожелания по дате, времени или дизайну (необязательно)"></textarea>
+    <span class="label">4. Ваші контакти</span>
+    <input type="text" id="clientName" placeholder="Ваше ім'я" />
+    <input type="tel" id="clientPhone" placeholder="Телефон або @username у Telegram" />
+    <textarea id="clientNote" rows="2" placeholder="Побажання щодо дати, часу або дизайну (необов'язково)"></textarea>
 
-    <button type="button" class="submit-btn" id="sendBtn">Отправить заявку мастеру</button>
+    <button type="button" class="submit-btn" id="sendBtn">Надіслати заявку майстру</button>
     <div id="statusBox" class="status"></div>
   </div>
 
   <script>
-    const BOT_TOKEN = "9276421372:AAFDcT2FU6Aw8y2_3X0t6PICha0MWRvw8HI";
+    const BOT_TOKEN = "9276421372:AAGm7lq9cXKHTPl9_id3-mwByVqDTnYCkzg";
     const MASTER_CHAT_ID = "895712004";
 
     if (window.Telegram && window.Telegram.WebApp) {
@@ -162,8 +162,8 @@
       window.Telegram.WebApp.expand();
     }
 
-    let selectedService = "Маникюр + покрытие";
-    let selectedDay = "Ближайший свободный день";
+    let selectedService = "Манікюр + покриття";
+    let selectedDay = "Найближчий вільний день";
     let selectedTime = "10:00";
 
     const customTimeInput = document.getElementById("customTime");
@@ -220,29 +220,29 @@
       const finalTime = typedTime || selectedTime;
 
       if (!name || !phone) {
-        showStatus("Пожалуйста, укажите имя и телефон или @username.", false);
+        showStatus("Будь ласка, вкажіть ім'я та телефон або @username.", false);
         return;
       }
 
       sendBtn.disabled = true;
-      showStatus("Отправляем заявку мастеру...", true);
+      showStatus("Надсилаємо заявку майстру...", true);
 
       const tgUser = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe
         ? window.Telegram.WebApp.initDataUnsafe.user
         : null;
 
       const text = [
-        "💅 *Новая заявка на запись (Одесса)*",
-        "📌 *Статус:* Ожидает ответа мастера",
-        "✨ *Услуга:* " + selectedService,
+        "💅 *Нова заявка на запис (Одеса)*",
+        "📌 *Статус:* Очікує відповіді майстра",
+        "✨ *Послуга:* " + selectedService,
         "📅 *День:* " + selectedDay,
-        "🕒 *Время:* " + finalTime,
-        "👤 *Имя:* " + name,
+        "🕒 *Час:* " + finalTime,
+        "👤 *Ім'я:* " + name,
         "📞 *Контакт:* " + phone,
         tgUser ? "💬 *Telegram:* @" + (tgUser.username || "без username") + " (ID: `" + tgUser.id + "`)" : "",
-        note ? "📝 *Комментарий:* " + note : "",
+        note ? "📝 *Коментар:* " + note : "",
         "",
-        "_Чтобы принять — напишите клиенту. Если время не подходит — предложите свой вариант в ответном сообщении._"
+        "_Щоб прийняти — напишіть клієнту. Якщо час не підходить — запропонуйте свій варіант у відповідь._"
       ].filter(Boolean).join("\n");
 
       try {
@@ -257,7 +257,7 @@
         });
         const data = await res.json();
         if (data.ok) {
-          showStatus("Заявка отправлена! Мастер посмотрит расписание и свяжется с вами для подтверждения или переноса времени.", true);
+          showStatus("Заявку надіслано! Майстер перегляне розклад і зв'яжеться з вами для підтвердження або перенесення часу.", true);
           document.getElementById("clientName").value = "";
           document.getElementById("clientPhone").value = "";
           document.getElementById("clientNote").value = "";
@@ -266,10 +266,10 @@
           selectedTime = timeButtons[0].dataset.val;
         } else {
           const errText = data.description ? " (" + data.description + ")" : "";
-          showStatus("Не удалось отправить заявку" + errText + ". Проверьте, что мастер нажал /start в боте @nails_odessa_zapis_bot.", false);
+          showStatus("Не вдалося надіслати заявку" + errText + ". Перевірте, що майстер натиснув /start у боті @nails_odessa_zapis_bot.", false);
         }
       } catch (e) {
-        showStatus("Ошибка сети при отправке заявки.", false);
+        showStatus("Помилка мережі під час надсилання заявки.", false);
       } finally {
         sendBtn.disabled = false;
       }
