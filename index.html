@@ -7,22 +7,23 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg-top: #fdf8fa;
-      --bg-bottom: #f5eef2;
-      --surface: rgba(255, 255, 255, 0.86);
+      --bg-top: #f2fbf9;
+      --bg-bottom: #e5f5f1;
+      --surface: rgba(255, 255, 255, 0.88);
       --surface-solid: #ffffff;
-      --surface-soft: #faf5f8;
-      --ink: #161518;
-      --ink-muted: #6e6973;
-      --accent: #c93b6b;
-      --accent-soft: rgba(201, 59, 107, 0.11);
-      --border: rgba(22, 21, 24, 0.08);
-      --border-strong: rgba(201, 59, 107, 0.45);
-      --shadow-card: 0 20px 50px rgba(24, 16, 22, 0.07), 0 2px 10px rgba(24, 16, 22, 0.03);
-      --shadow-pill: 0 6px 18px rgba(201, 59, 107, 0.22);
-      --ok-bg: #eef9f2;
-      --ok-ink: #19683b;
-      --err-bg: #fdf0f2;
+      --surface-soft: #eef9f6;
+      --ink: #122120;
+      --ink-muted: #5c7370;
+      --accent: #0abab5;
+      --accent-dark: #078d89;
+      --accent-soft: rgba(10, 186, 181, 0.14);
+      --border: rgba(18, 33, 32, 0.09);
+      --border-strong: rgba(10, 186, 181, 0.5);
+      --shadow-card: 0 20px 50px rgba(10, 120, 116, 0.09), 0 2px 10px rgba(18, 33, 32, 0.03);
+      --shadow-pill: 0 6px 18px rgba(10, 186, 181, 0.28);
+      --ok-bg: #e6f7ee;
+      --ok-ink: #13683b;
+      --err-bg: #fdecef;
       --err-ink: #9e1f34;
     }
 
@@ -38,8 +39,8 @@
       padding: 20px 14px 36px;
       color: var(--ink);
       background:
-        radial-gradient(circle at 12% 8%, rgba(235, 178, 198, 0.28), transparent 45%),
-        radial-gradient(circle at 90% 18%, rgba(220, 200, 238, 0.24), transparent 42%),
+        radial-gradient(circle at 14% 8%, rgba(129, 236, 234, 0.34), transparent 45%),
+        radial-gradient(circle at 88% 18%, rgba(10, 186, 181, 0.14), transparent 42%),
         linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
     }
 
@@ -51,7 +52,7 @@
       -webkit-backdrop-filter: blur(24px) saturate(160%);
       border-radius: 28px;
       padding: 24px 20px 22px;
-      border: 1px solid rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.92);
       box-shadow: var(--shadow-card);
     }
 
@@ -67,7 +68,7 @@
       font-weight: 600;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      color: var(--accent);
+      color: var(--accent-dark);
       background: var(--accent-soft);
       margin-bottom: 10px;
     }
@@ -97,7 +98,7 @@
       font-size: 11.5px;
       font-weight: 600;
       color: var(--ink-muted);
-      background: rgba(22, 21, 24, 0.045);
+      background: rgba(10, 186, 181, 0.09);
       padding: 3px 9px;
       border-radius: 999px;
     }
@@ -121,13 +122,13 @@
     .tile-sub { display: block; margin-top: 3px; font-size: 11px; color: var(--ink-muted); }
 
     .tile.active {
-      background: linear-gradient(145deg, #d84375 0%, #b82d5d 100%);
+      background: linear-gradient(145deg, #19ccc7 0%, #099d99 100%);
       border-color: transparent;
       color: #ffffff;
       box-shadow: var(--shadow-pill);
     }
 
-    .tile.active .tile-sub { color: rgba(255, 255, 255, 0.85); }
+    .tile.active .tile-sub { color: rgba(255, 255, 255, 0.9); }
 
     .weekdays-drawer {
       display: none;
@@ -163,7 +164,7 @@
       background: var(--accent);
       border-color: var(--accent);
       color: #fff;
-      box-shadow: 0 4px 12px rgba(201, 59, 107, 0.24);
+      box-shadow: 0 4px 12px rgba(10, 186, 181, 0.28);
     }
 
     .slots-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
@@ -184,14 +185,14 @@
       background: var(--accent);
       border-color: var(--accent);
       color: #fff;
-      box-shadow: 0 4px 12px rgba(201, 59, 107, 0.22);
+      box-shadow: 0 4px 12px rgba(10, 186, 181, 0.26);
     }
 
     .slot-btn:disabled {
       opacity: 0.32;
       text-decoration: line-through;
       cursor: not-allowed;
-      background: rgba(22, 21, 24, 0.03);
+      background: rgba(18, 33, 32, 0.03);
       box-shadow: none;
     }
 
@@ -209,7 +210,7 @@
     }
 
     .field:last-of-type { margin-bottom: 0; }
-    .field:focus { border-color: var(--border-strong); box-shadow: 0 0 0 4px rgba(201, 59, 107, 0.09); }
+    .field:focus { border-color: var(--border-strong); box-shadow: 0 0 0 4px rgba(10, 186, 181, 0.14); }
     .custom-time-wrap { margin-top: 8px; }
 
     .submit-btn {
@@ -218,13 +219,13 @@
       padding: 15px 18px;
       border: none;
       border-radius: 18px;
-      background: linear-gradient(145deg, #d84375 0%, #b42858 100%);
+      background: linear-gradient(145deg, #19ccc7 0%, #089692 100%);
       color: #ffffff;
       font-size: 15.5px;
       font-weight: 600;
       letter-spacing: -0.01em;
       cursor: pointer;
-      box-shadow: 0 10px 24px rgba(201, 59, 107, 0.28);
+      box-shadow: 0 10px 24px rgba(10, 186, 181, 0.32);
       transition: transform 0.16s ease, opacity 0.2s ease;
     }
 
@@ -564,12 +565,13 @@
       try {
         let sentOk = false;
         if (APPS_SCRIPT_URL.startsWith("https://script.google.com/")) {
-          const r = await fetch(APPS_SCRIPT_URL, {
+          await fetch(APPS_SCRIPT_URL, {
             method: "POST",
+            mode: "no-cors",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify({ action: "send_booking", text, reply_markup: replyMarkup })
           });
-          sentOk = r.ok;
+          sentOk = true;
         } else {
           const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
             method: "POST",
